@@ -7809,8 +7809,10 @@ Output WAJIB berupa JSON murni tanpa markdown, tanpa backtick, format:
     const nameEl = document.getElementById('topbar-teacher-name');
     const roleEl = document.getElementById('topbar-teacher-role');
     const avatarEl = document.getElementById('topbar-teacher-avatar');
+    const sidebarNameEl = document.getElementById('sidebar-teacher-name');
 
     if (nameEl) nameEl.textContent = u.nama;
+    if (sidebarNameEl) sidebarNameEl.textContent = u.nama;
     if (roleEl) roleEl.textContent = (state.auth && state.auth.role === 'siswa') ? `Siswa • NISN: ${u.nisn || '-'}` : u.role;
     if (avatarEl) avatarEl.textContent = u.avatar || (u.nama ? u.nama.slice(0, 2).toUpperCase() : 'GS');
   }
