@@ -3943,6 +3943,87 @@ Keluarkan respon berupa format JSON array of object murni:
     if (modal) modal.classList.add('hidden');
   },
 
+  _extractTextFromHTMLString(htmlStr) {
+    let clean = htmlStr
+      .replace(/<style[\s\S]*?<\/style>/gi, '')
+      .replace(/<script[\s\S]*?<\/script>/gi, '')
+      .replace(/<xml[\s\S]*?<\/xml>/gi, '')
+      .replace(/<(br|\/p|\/div|\/tr|\/li|\/h[1-6])[^>]*>/gi, '\n')
+      .replace(/<t[dh][^>]*>/gi, ' ')
+      .replace(/<[^>]+>/g, '');
+    return clean
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&')
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/&quot;/gi, '"')
+      .replace(/[ \t]+\n/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  },
+
+  _extractTextFromRTF(rtfStr) {
+    let s = rtfStr
+      .replace(/\\par\b|\\line\b/g, '\n')
+      .replace(/\\tab\b/g, ' ')
+      .replace(/\\'([0-9a-fA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+      .replace(/\\[a-zA-Z]+-?\d* ?/g, '');
+    // Strip metadata groups like fonttbl/colortbl/stylesheet after control words
+    for (let i = 0; i < 3; i++) {
+      s = s.replace(/\{[^{}]*(?:Arial|Calibri|Times New Roman|Cambria|Segoe|Tahoma|Verdana)[^{}]*\}/gi, '');
+    }
+    s = s.replace(/[{}]/g, '');
+    return s.replace(/[ \t]+\n/g, '\n').replace(/\n[ \t]+/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  },
+
+  async _extractTextFromLegacyDoc(arrayBuffer) {
+    const bytes = new Uint8Array(arrayBuffer);
+    // 1. Check if .docx (ZIP PK header) disguised as .doc
+    if (bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4B && bytes[2] === 0x03 && bytes[3] === 0x04) {
+      if (typeof window.mammoth !== 'undefined') {
+        const res = await window.mammoth.extractRawText({ arrayBuffer });
+        return res.value || '';
+      }
+    }
+
+    const utf8Text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+    const trimmedStart = utf8Text.trimStart();
+
+    // 2. Check if HTML-based .doc (e.g. exported from web / Word HTML)
+    if (/<html|<body|xmlns:w=|<!DOCTYPE html/i.test(trimmedStart.slice(0, 600))) {
+      return this._extractTextFromHTMLString(utf8Text);
+    }
+
+    // 3. Check if RTF-based .doc
+    if (/^\{\\rtf/i.test(trimmedStart)) {
+      return this._extractTextFromRTF(utf8Text);
+    }
+
+    // 4. Binary OLE2 Word 97-2003 (.doc) best-effort text stream extraction
+    // Extract UTF-16LE printable sequences (min 4 chars) & single-byte runs
+    const utf16Decoder = new TextDecoder('utf-16le', { fatal: false });
+    const raw16 = utf16Decoder.decode(bytes);
+    const runs16 = raw16.match(/[A-Za-z0-9À-ÿ\s.,;:?!()\[\]\-+=/'"%&°\r\n]{8,}/g) || [];
+
+    const noisePattern = /^(Root Entry|WordDocument|1Table|0Table|SummaryInformation|DocumentSummaryInformation|CompObj|Microsoft Word|Normal\.dot|Times New Roman|Calibri|Arial|Cambria|HYPERLINK|TOC \\o|PAGEREF)/i;
+    const filtered16 = runs16
+      .map(r => r.replace(/\r/g, '\n').trim())
+      .filter(r => r.length >= 8 && !noisePattern.test(r) && /[a-zA-Z]{2,}/.test(r));
+
+    if (filtered16.length > 0 && filtered16.join('\n').length > 40) {
+      return filtered16.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    // Fallback: single-byte CP1252/ASCII printable runs
+    const raw8 = new TextDecoder('windows-1252', { fatal: false }).decode(bytes);
+    const runs8 = raw8.match(/[A-Za-z0-9\s.,;:?!()\[\]\-+=/'"%&°\r\n]{10,}/g) || [];
+    const filtered8 = runs8
+      .map(r => r.replace(/\r/g, '\n').trim())
+      .filter(r => r.length >= 10 && !noisePattern.test(r) && /[a-zA-Z]{2,}/.test(r));
+
+    return filtered8.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  },
+
   async handleImportSoalFile(event) {
     const file = event?.target?.files?.[0];
     if (!file) return;
@@ -3955,17 +4036,17 @@ Keluarkan respon berupa format JSON array of object murni:
       titleInput.value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
     }
 
-    if (ext === 'doc') {
-      if (status) status.textContent = '⚠️ Format .doc lama tidak didukung';
-      alert('⚠️ Format Word lama (.doc) tidak dapat dibaca langsung oleh browser.\n\nSilakan buka file di Microsoft Word lalu pilih "Save As ➔ Word Document (.docx)", kemudian unggah kembali file .docx tersebut.');
-      return;
-    }
-
     if (status) status.textContent = '⏳ Membaca dokumen...';
     try {
       let extractedText = '';
       if (ext === 'txt') {
         extractedText = await file.text();
+      } else if (ext === 'rtf') {
+        const rawRtf = await file.text();
+        extractedText = this._extractTextFromRTF(rawRtf);
+      } else if (ext === 'doc') {
+        const arrayBuffer = await file.arrayBuffer();
+        extractedText = await this._extractTextFromLegacyDoc(arrayBuffer);
       } else if (ext === 'docx') {
         if (typeof window.mammoth === 'undefined') {
           throw new Error('Library Mammoth.js belum termuat. Pastikan koneksi internet aktif atau paste teks soal secara manual.');
@@ -3989,15 +4070,16 @@ Keluarkan respon berupa format JSON array of object murni:
         }
         extractedText = pagesText.join('\n\n');
       } else {
-        throw new Error('Format file tidak didukung. Gunakan .docx, .pdf, atau .txt.');
+        throw new Error('Format file tidak didukung. Gunakan .doc, .docx, .pdf, .rtf, atau .txt.');
       }
 
       if (preview) preview.value = extractedText.trim();
       if (!extractedText.trim()) {
-        if (status) status.textContent = '⚠️ Teks kosong (PDF hasil scan?)';
-        this.notify('⚠️ Teks tidak terdeteksi. Jika PDF berupa hasil scan/gambar, silakan salin teks manual.');
+        if (status) status.textContent = '⚠️ Teks kosong / terenkripsi';
+        this.notify('⚠️ Teks tidak terdeteksi. Jika file berupa scan gambar atau terproteksi, silakan salin teks manual.');
       } else {
-        if (status) status.textContent = `✅ Berhasil diekstrak (${extractedText.trim().length} karakter)`;
+        const legacyHint = ext === 'doc' ? ' (Format .doc lama — disarankan pakai "Parse Cerdas AI" jika ada tabel)' : '';
+        if (status) status.textContent = `✅ Berhasil diekstrak (${extractedText.trim().length} karakter)${legacyHint}`;
         this.notify(`✅ File ${file.name} berhasil dibaca!`);
       }
     } catch (err) {
