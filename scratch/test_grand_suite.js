@@ -477,6 +477,12 @@ try {
   assert(analysisHtml.includes('P: 0.50'), 'Real item analysis computed P: 0.50 for Q2');
   assert(summaryHtml.includes('Siswa 2 (50)'), 'Item analysis summary lists remedial student Siswa 2 (50)');
 
+  // Test Legacy .doc & .rtf extraction (v4.7.1)
+  const htmlDocText = app._extractTextFromHTMLString('<html><body><p>1. Ibu kota Indonesia?</p><p>A. Jakarta</p></body></html>');
+  assert(htmlDocText.includes('1. Ibu kota Indonesia?') && htmlDocText.includes('A. Jakarta'), '_extractTextFromHTMLString extracts clean text from HTML .doc');
+  const rtfText = app._extractTextFromRTF('{\\rtf1\\ansi{\\fonttbl\\f0 Arial;}1. Berapakah 2+2?\\par A. 4\\par}');
+  assert(rtfText.includes('1. Berapakah 2+2?') && rtfText.includes('A. 4'), '_extractTextFromRTF extracts clean text from RTF');
+
 } catch (err) {
   assert(false, `Execution error in sandbox: ${err.message}\n${err.stack}`);
 }
