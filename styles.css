@@ -1,213 +1,200 @@
-/* styles.css - Soft Neo-Brutalism Clean ("Warm Neo-Academic")
+/* styles.css - Modern Academic SaaS UI ("GuruSuite Pro")
    (c) 2026 GuruSuite AI by ZettBOT
 */
 
-/* ================= WARM NEO-ACADEMIC CANVAS ================= */
+/* ================= MODERN COOL-SLATE CANVAS ================= */
 body {
-  background-color: #faf9f5;
-  background-image: 
-    radial-gradient(#e2dfd2 0.75px, transparent 0.75px),
-    radial-gradient(#e2dfd2 0.75px, #faf9f5 0.75px);
-  background-size: 30px 30px;
-  background-position: 0 0, 15px 15px;
-  background-attachment: fixed;
+  background-color: #eef2f6;
   min-height: 100vh;
   color: #0f172a;
   font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
 }
 
-/* ================= TOPBAR (SOFT NEO-BRUTALIST HEADER) ================= */
+/* ================= TOPBAR (CLEAN SAAS HEADER) ================= */
 .glass-topbar {
   background: #ffffff;
-  border-bottom: 2px solid #0f172a;
-  box-shadow: 0 3px 0px #0f172a;
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
   position: relative;
   z-index: 40;
 }
 
-/* ================= SURFACES & PANELS (HARD CONTOURS & SHADOWS) ================= */
+/* ================= SURFACES & PANELS (CLEAN SOFT ELEVATION) ================= */
 .glass-panel {
   background: #ffffff;
-  border: 2px solid #0f172a;
-  box-shadow: 3px 3px 0px #0f172a;
-  border-radius: 1rem;
-}
-
-.glass-panel-subtle {
-  background: #fdfdfc;
-  border: 2px solid #0f172a;
-  box-shadow: 2px 2px 0px #0f172a;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
   border-radius: 0.875rem;
 }
 
+.glass-panel-subtle {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  border-radius: 0.75rem;
+}
+
 .glass-sidebar {
-  background: #ffffff;
-  border-right: 2px solid #0f172a;
+  background: #1e293b;
+  border-right: 1px solid #334155;
+  color: #e2e8f0;
 }
 
 .glass-modal {
   background: #ffffff;
-  border: 2.5px solid #0f172a;
-  box-shadow: 6px 6px 0px #0f172a;
-  border-radius: 1.25rem;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.15), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+  border-radius: 1rem;
 }
 
-/* ================= BENTO GRID UI (NEO-TACTILE TILES) ================= */
+/* ================= BENTO GRID UI (CLEAN SAAS CARDS) ================= */
 .bento-card {
   background: #ffffff;
-  border: 2px solid #0f172a;
-  border-radius: 1rem;
-  box-shadow: 3px 3px 0px #0f172a;
-  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid #e2e8f0;
+  border-radius: 0.875rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.15s ease;
 }
 
 .bento-card:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0px #0f172a;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.07), 0 4px 6px -4px rgba(15, 23, 42, 0.05);
+  border-color: #cbd5e1;
 }
 
 .bento-card:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0px #0f172a;
+  transform: translateY(0);
 }
 
-/* ================= NEO TACTILE BUTTONS ================= */
+/* ================= CLEAN SAAS BUTTONS ================= */
 .neo-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
-  font-weight: 700;
-  border: 2px solid #0f172a;
-  border-radius: 0.75rem;
-  box-shadow: 3px 3px 0px #0f172a;
-  transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+  font-weight: 600;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.625rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
   user-select: none;
 }
 
 .neo-btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0px #0f172a;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.08);
 }
 
 .neo-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 0px 0px 0px #0f172a;
+  transform: translateY(0);
 }
 
 .neo-btn-primary {
-  background: #fde047;
-  color: #0f172a;
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
 }
 
 .neo-btn-secondary {
   background: #ffffff;
-  color: #0f172a;
+  color: #334155;
 }
 
 .neo-btn-ai {
-  background: #e9d5ff;
-  color: #0f172a;
+  background: #0d9488;
+  color: #ffffff;
+  border-color: #0d9488;
 }
 
 .neo-btn-dark {
-  background: #0f172a;
+  background: #1e293b;
   color: #ffffff;
+  border-color: #1e293b;
 }
 
-/* ================= SIDEBAR MENU ITEMS (NEO TACTILE TABS) ================= */
+/* ================= SIDEBAR MENU ITEMS (DARK SLATE THEME) ================= */
 .sidebar-link {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   padding: 0.5625rem 0.75rem;
-  border-radius: 0.75rem;
+  border-radius: 0.625rem;
   font-size: 0.8125rem;
-  font-weight: 600;
-  color: #1e293b;
-  transition: all 0.12s ease;
-  border: 1.5px solid transparent;
+  font-weight: 500;
+  color: #cbd5e1;
+  transition: all 0.15s ease;
+  border: 1px solid transparent;
 }
 
 .sidebar-link:hover {
-  background: #fef08a;
-  color: #0f172a;
-  border-color: #0f172a;
-  box-shadow: 2px 2px 0px #0f172a;
-  transform: translate(-1px, -1px);
+  background: rgba(51, 65, 85, 0.65);
+  color: #ffffff;
 }
 
 .sidebar-link svg {
-  color: #334155 !important;
+  color: #94a3b8 !important;
   transition: color 0.15s ease;
 }
 
 .sidebar-link:hover svg {
-  color: #0f172a !important;
+  color: #ffffff !important;
 }
 
 .sidebar-link.active-blue {
-  background: #fde047;
-  color: #0f172a !important;
-  font-weight: 800;
-  border: 2px solid #0f172a;
-  box-shadow: 3px 3px 0px #0f172a;
-  transform: translate(-1px, -1px);
+  background: #334155;
+  color: #ffffff !important;
+  font-weight: 700;
+  border-left: 3px solid #38bdf8;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
 .sidebar-link.active-blue svg {
-  color: #0f172a !important;
+  color: #38bdf8 !important;
 }
 
 .sidebar-link.active-emerald {
-  background: #bbf7d0;
-  color: #0f172a !important;
-  font-weight: 800;
-  border: 2px solid #0f172a;
-  box-shadow: 3px 3px 0px #0f172a;
-  transform: translate(-1px, -1px);
+  background: #334155;
+  color: #ffffff !important;
+  font-weight: 700;
+  border-left: 3px solid #34d399;
 }
 
 .sidebar-link.active-emerald svg {
-  color: #0f172a !important;
+  color: #34d399 !important;
 }
 
 .sidebar-link.dashed-pill {
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   background: transparent;
 }
 
 .sidebar-link.dashed-pill:hover {
-  background: #fef08a;
-  border-color: #0f172a;
-  box-shadow: 2px 2px 0px #0f172a;
-  transform: translate(-1px, -1px);
+  background: rgba(51, 65, 85, 0.65);
+  color: #ffffff;
 }
 
 .sidebar-link.active-dashed {
-  background: #e9d5ff;
-  color: #0f172a !important;
-  font-weight: 800;
-  border: 2px solid #0f172a;
-  box-shadow: 3px 3px 0px #0f172a;
-  transform: translate(-1px, -1px);
+  background: #334155;
+  color: #ffffff !important;
+  font-weight: 700;
+  border-left: 3px solid #38bdf8;
 }
 
 .sidebar-link.active-dashed svg {
-  color: #0f172a !important;
+  color: #38bdf8 !important;
 }
 
 /* Section Header Typography */
 .sidebar-section-title {
   font-size: 0.6875rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #64748b;
   padding: 0 0.75rem;
-  margin-top: 1.25rem;
+  margin-top: 1.125rem;
   margin-bottom: 0.375rem;
 }
 
